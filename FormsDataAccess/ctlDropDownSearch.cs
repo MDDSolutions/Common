@@ -91,10 +91,14 @@ namespace FormsDataAccess
         private void lbxListItems_MouseClick(object sender, MouseEventArgs e)
         {
             int index = lbxListItems.IndexFromPoint(e.Location);
-            if (index == ListBox.NoMatches) return;
+            if (index == ListBox.NoMatches || index >= bsListItems.Count) return;
 
-            lbxListItems.SelectedIndex = index;
-            ConfirmCurrentItem();
+            // ListBox raises MouseClick before the native control sends LBN_SELCHANGE,
+            // so the binding source still points at the previous item here. Setting
+            // lbxListItems.SelectedIndex is a no-op because the native selection has
+            // already moved; drive the binding source from the clicked index instead.
+            bsListItems.Position = index;
+            ConfirmSelection(bsListItems[index]);
         }
         public object CurrentSelection 
         { 
